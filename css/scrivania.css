@@ -1,0 +1,84 @@
+/**
+ * @file
+ * I riquadri di Katatáxeis sulla Scrivania.
+ */
+
+.katataxeis-riquadro p {
+  margin: 0 0 0.75rem;
+}
+
+.katataxeis-posizione {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+
+.katataxeis-posizione__numero {
+  font-size: 2.75rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--admin-color-primary, #0550e6);
+}
+
+.katataxeis-posizione__totale {
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: var(--admin-color-text-soft, #455468);
+}
+
+.katataxeis-riquadro__stato {
+  font-weight: 700;
+}
+
+.katataxeis-riquadro__dettaglio {
+  color: var(--admin-color-text-soft, #455468);
+  font-size: 0.9375rem;
+}
+
+.dashboard .layout .block a.katataxeis-compila__comando,
+a.katataxeis-compila__comando {
+  display: inline-block;
+  padding: 0.5rem 0.875rem;
+  border: 1px solid var(--admin-color-primary, #0550e6);
+  border-radius: 6px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.katataxeis-elenco {
+  margin: 0 0 0.75rem;
+  padding: 0;
+  list-style: none;
+}
+
+.katataxeis-elenco__voce {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.25rem 0.75rem;
+  padding: 0.625rem 0;
+  border-bottom: 1px solid var(--admin-color-border, #dce3ec);
+}
+
+.katataxeis-elenco__titolo {
+  font-weight: 600;
+}
+
+.katataxeis-elenco__conti {
+  color: var(--admin-color-text-soft, #455468);
+}
+
+.katataxeis-etichetta {
+  margin-inline-start: 0.375rem;
+  padding: 0.125rem 0.5rem;
+  border-radius: 999px;
+  background: #fff1e0;
+  color: #8a3a00;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.katataxeis-riquadro__tutte {
+  margin-top: 0.5rem;
+}

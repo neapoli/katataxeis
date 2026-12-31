@@ -10,7 +10,9 @@ use Drupal\Core\Config\FileStorage;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Render\Markup;
 use Drupal\Core\Routing\RouteMatchInterface;
+use Drupal\Core\Session\AccountInterface;
 use Drupal\Core\Url;
+use Drupal\katataxeis\Plugin\Block\Graduatorie;
 use Drupal\views\ViewExecutable;
 use Drupal\webform\Entity\WebformOptions;
 use Drupal\webform\WebformSubmissionInterface;
@@ -464,6 +466,7 @@ function katataxeis_views_pre_render(ViewExecutable $view) {
 
   $posizioni = [];
   $conteggi = [];
+  $gruppi = [];
   foreach ($view->result as $riga) {
     $chiave = '';
     if ($riga->_entity) {
@@ -479,8 +482,11 @@ function katataxeis_views_pre_render(ViewExecutable $view) {
     }
     $conteggi[$chiave] = ($conteggi[$chiave] ?? 0) + 1;
     $posizioni[$riga->index] = $conteggi[$chiave];
+    $gruppi[$riga->index] = $chiave;
   }
   $view->katataxeisPosizioni = $posizioni;
+  // Il gruppo di ogni riga serve alla Scrivania per dire «su quanti».
+  $view->katataxeisGruppi = $gruppi;
 }
 
 /**
@@ -507,4 +513,121 @@ function katataxeis_menu_local_tasks_alter(&$data, $route_name) {
       }
     }
   }
+}
+
+/**
+ * Implements hook_theme().
+ */
+function katataxeis_theme() {
+  return [
+    'katataxeis_mia_graduatoria' => [
+      'variables' => ['posizione' => NULL, 'da_compilare' => [], 'elenco' => NULL],
+    ],
+    'katataxeis_graduatorie' => [
+      'variables' => [
+        'anno' => NULL,
+        'graduatorie' => [],
+        'da_verificare' => 0,
+        'controllo' => NULL,
+      ],
+    ],
+  ];
+}
+
+/**
+ * Implements hook_grapheion_riquadri().
+ */
+function katataxeis_grapheion_riquadri() {
+  return [
+    'katataxeis_mia_graduatoria' => [
+      'sezione' => 'per_me',
+      'peso' => 50,
+      'configurazione' => ['label' => 'La mia graduatoria'],
+    ],
+    'katataxeis_graduatorie' => [
+      'sezione' => 'gestione',
+      'peso' => 30,
+      'configurazione' => ['label' => 'Graduatorie interne'],
+    ],
+  ];
+}
+
+/**
+ * Implements hook_grapheion_sintesi().
+ *
+ * Per ciascuno il posto in graduatoria, o la scheda da compilare; per chi
+ * controlla, le schede che aspettano la verifica.
+ */
+function katataxeis_grapheion_sintesi(AccountInterface $account) {
+  $scrivania = \Drupal::service('katataxeis.scrivania');
+  $voci = [];
+
+  $da_compilare = $scrivania->daCompilare($account);
+  $posizione = $scrivania->miaPosizione($account);
+  if ($da_compilare) {
+    $voci['katataxeis_posizione'] = [
+      'titolo' => t('Graduatoria interna'),
+      'valore' => t('Da compilare'),
+      'nota' => t('Scheda @titolo @anno', ['@titolo' => $da_compilare[0]['titolo'], '@anno' => $da_compilare[0]['anno']]),
+      'attenzione' => TRUE,
+      'url' => $da_compilare[0]['url'],
+      'peso' => 40,
+    ];
+  }
+  elseif ($posizione && $posizione['stato'] === 'posizione') {
+    $voci['katataxeis_posizione'] = [
+      'titolo' => t('Posto in graduatoria'),
+      'valore' => $posizione['posizione'] . '°',
+      'suffisso' => t('su @totale', ['@totale' => $posizione['totale']]),
+      'nota' => $posizione['graduatoria'] . ' · ' . $posizione['anno'],
+      'url' => $posizione['url'],
+      'peso' => 40,
+    ];
+  }
+  elseif ($posizione && $posizione['stato'] === 'verifica') {
+    $voci['katataxeis_posizione'] = [
+      'titolo' => t('Graduatoria interna'),
+      'valore' => t('In verifica'),
+      'nota' => t('Scheda @formulario @anno', ['@formulario' => $posizione['formulario'], '@anno' => $posizione['anno']]),
+      'peso' => 40,
+    ];
+  }
+  elseif ($posizione && $posizione['stato'] === 'esclusa') {
+    $voci['katataxeis_posizione'] = [
+      'titolo' => t('Graduatoria interna'),
+      'valore' => t('Esclusione'),
+      'nota' => t('Scheda @formulario @anno', ['@formulario' => $posizione['formulario'], '@anno' => $posizione['anno']]),
+      'url' => $posizione['url'],
+      'peso' => 40,
+    ];
+  }
+  elseif ($posizione || $scrivania->personaleDiGraduatoria($account)) {
+    // Senza scheda (o con una che non compare in graduatoria) la voce resta,
+    // con un trattino, per chi è personale di una graduatoria.
+    $voci['katataxeis_posizione'] = [
+      'titolo' => t('Graduatoria interna'),
+      'valore' => '—',
+      'nota' => $posizione ? t('Scheda @anno: chiedere in segreteria', ['@anno' => $posizione['anno']]) : t('nessuna scheda'),
+      'spenta' => TRUE,
+      'peso' => 40,
+    ];
+  }
+
+  $controllo = Url::fromRoute(Graduatorie::CONTROLLO);
+  if ($controllo->access($account)) {
+    $conteggi = $scrivania->conteggi();
+    $da_verificare = array_sum(array_column($conteggi['graduatorie'], 'da_verificare'));
+    $voci['katataxeis_da_verificare'] = [
+      'titolo' => t('Schede da verificare'),
+      'valore' => $da_verificare,
+      'nota' => $da_verificare
+        ? t('Graduatorie interne @anno', ['@anno' => $conteggi['anno']])
+        : t('nessuna da verificare'),
+      'gestione' => TRUE,
+      'url' => $controllo,
+      'peso' => 30,
+    ];
+  }
+
+  return $voci;
 }

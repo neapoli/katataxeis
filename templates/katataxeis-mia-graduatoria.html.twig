@@ -1,0 +1,51 @@
+{#
+/**
+ * @file
+ * Il posto dell'utente nella sua graduatoria interna, sulla Scrivania.
+ *
+ * Variabili:
+ * - posizione: NULL, oppure stato (posizione, verifica, esclusa, assente),
+ *   anno, formulario, url e, con stato posizione, posizione, totale e
+ *   graduatoria.
+ * - da_compilare: le schede che si possono compilare adesso, con titolo,
+ *   anno e url.
+ * - elenco: le graduatorie dell'istituto, se l'utente può aprirle.
+ */
+#}
+<div class="katataxeis-riquadro">
+  {% if posizione %}
+    {% if posizione.stato == 'posizione' %}
+      <p class="katataxeis-posizione">
+        <span class="katataxeis-posizione__numero">{{ posizione.posizione }}°</span>
+        <span class="katataxeis-posizione__totale">{{ 'su @totale'|t({'@totale': posizione.totale}) }}</span>
+      </p>
+      <p class="katataxeis-riquadro__dettaglio">{{ posizione.graduatoria }}<br>{{ 'Graduatoria @anno'|t({'@anno': posizione.anno}) }}</p>
+    {% elseif posizione.stato == 'verifica' %}
+      <p class="katataxeis-riquadro__stato">{{ 'Scheda in attesa di verifica'|t }}</p>
+      <p class="katataxeis-riquadro__dettaglio">{{ 'La posizione comparirà quando il dirigente avrà verificato la scheda @formulario @anno.'|t({'@formulario': posizione.formulario, '@anno': posizione.anno}) }}</p>
+    {% elseif posizione.stato == 'esclusa' %}
+      <p class="katataxeis-riquadro__stato">{{ 'Esclusione dalla graduatoria'|t }}</p>
+      <p class="katataxeis-riquadro__dettaglio">{{ 'La scheda @formulario @anno è fra gli esclusi dalla graduatoria.'|t({'@formulario': posizione.formulario, '@anno': posizione.anno}) }}</p>
+    {% else %}
+      <p class="katataxeis-riquadro__stato">{{ 'Scheda verificata'|t }}</p>
+      <p class="katataxeis-riquadro__dettaglio">{{ 'La scheda @formulario @anno non compare in alcuna graduatoria: conviene chiedere in segreteria.'|t({'@formulario': posizione.formulario, '@anno': posizione.anno}) }}</p>
+    {% endif %}
+  {% endif %}
+
+  {% if not posizione and da_compilare is empty %}
+    <p class="katataxeis-riquadro__vuoto">{{ 'Nessuna scheda di graduatoria interna.'|t }}</p>
+    <p class="katataxeis-riquadro__dettaglio">{{ 'Le schede si compilano di solito fra febbraio e marzo, per la mobilità dell\'anno scolastico successivo.'|t }}</p>
+  {% endif %}
+
+  {% for voce in da_compilare %}
+    <p class="katataxeis-compila">
+      <a class="katataxeis-compila__comando" href="{{ voce.url }}">{{ 'Compila la scheda @titolo @anno'|t({'@titolo': voce.titolo, '@anno': voce.anno}) }}</a>
+    </p>
+  {% endfor %}
+
+  {% if posizione.url %}
+    <p class="katataxeis-riquadro__tutte"><a href="{{ posizione.url }}">{{ 'Vedi la graduatoria'|t }}</a></p>
+  {% elseif elenco %}
+    <p class="katataxeis-riquadro__tutte"><a href="{{ elenco }}">{{ 'Le graduatorie interne dell\'istituto'|t }}</a></p>
+  {% endif %}
+</div>

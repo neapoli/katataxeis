@@ -1,0 +1,4 @@
+scrivania:
+  css:
+    component:
+      css/scrivania.css: {}

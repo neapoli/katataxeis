@@ -154,3 +154,14 @@ function katataxeis_update_10005() {
   $lista->setOptions($voci)->save();
   return t('Aggiunti alla lista dei posti della primaria: @voci.', ['@voci' => implode(', ', $aggiunte)]);
 }
+
+/**
+ * Riquadri delle graduatorie interne sulla Scrivania, dove c'è Grapheîon.
+ */
+function katataxeis_update_10006() {
+  if (\Drupal::hasService('grapheion.scrivania')) {
+    \Drupal::service('grapheion.scrivania')->aggiungiMancanti();
+    return (string) t('Riquadri delle graduatorie aggiunti alla Scrivania.');
+  }
+  return (string) t('Grapheîon non è installato: nessun riquadro da aggiungere.');
+}
