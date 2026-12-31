@@ -4,32 +4,39 @@
  * Le graduatorie interne per chi le controlla, sulla Scrivania.
  *
  * Variabili:
- * - anno: l'ultimo anno scolastico con schede.
- * - graduatorie: per graduatoria titolo, inviate e da_verificare.
+ * - anno: l'ultimo anno scolastico con schede, o vuoto.
+ * - graduatorie: ogni graduatoria installata, con titolo, inviate,
+ *   verificate e da_verificare.
  * - da_verificare: il totale delle schede da verificare.
  * - controllo: la pagina di controllo.
  */
 #}
 <div class="katataxeis-riquadro">
   {% if graduatorie is empty %}
-    <p class="katataxeis-riquadro__vuoto">{{ 'Nessuna scheda arrivata.'|t }}</p>
+    <p class="katataxeis-riquadro__vuoto">{{ 'Nessuna graduatoria installata.'|t }}</p>
   {% else %}
-    <p class="katataxeis-riquadro__dettaglio">{{ 'Graduatorie @anno'|t({'@anno': anno}) }}</p>
-  {% endif %}
-  {% if graduatorie is not empty %}
-  <ul class="katataxeis-elenco">
-    {% for graduatoria in graduatorie %}
-      <li class="katataxeis-elenco__voce">
-        <span class="katataxeis-elenco__titolo">{{ graduatoria.titolo }}</span>
-        <span class="katataxeis-elenco__conti">
-          {{ graduatoria.testo_inviate }}
-          {% if graduatoria.da_verificare %}
-            <span class="katataxeis-etichetta">{{ '@n da verificare'|t({'@n': graduatoria.da_verificare}) }}</span>
-          {% endif %}
-        </span>
-      </li>
-    {% endfor %}
-  </ul>
+    {% if anno %}
+      <p class="katataxeis-riquadro__dettaglio">{{ 'Graduatorie @anno · schede verificate su arrivate'|t({'@anno': anno}) }}</p>
+    {% else %}
+      <p class="katataxeis-riquadro__dettaglio">{{ 'Nessuna scheda arrivata.'|t }}</p>
+    {% endif %}
+    <ul class="katataxeis-elenco">
+      {% for graduatoria in graduatorie %}
+        <li class="katataxeis-elenco__voce{{ graduatoria.inviate == 0 ? ' katataxeis-elenco__voce--vuota' }}">
+          <span class="katataxeis-elenco__titolo">{{ graduatoria.titolo }}</span>
+          <span class="katataxeis-elenco__conti">
+            {% if graduatoria.inviate == 0 %}
+              {{ 'nessuna scheda'|t }}
+            {% else %}
+              <span class="katataxeis-elenco__rapporto{{ graduatoria.da_verificare == 0 ? ' katataxeis-elenco__rapporto--completa' }}">{{ graduatoria.verificate }}/{{ graduatoria.inviate }}</span>
+              {% if graduatoria.da_verificare %}
+                <span class="katataxeis-etichetta">{{ '@n da verificare'|t({'@n': graduatoria.da_verificare}) }}</span>
+              {% endif %}
+            {% endif %}
+          </span>
+        </li>
+      {% endfor %}
+    </ul>
   {% endif %}
   <p class="katataxeis-riquadro__tutte"><a href="{{ controllo }}">{{ 'Apri il controllo delle graduatorie'|t }}</a></p>
 </div>

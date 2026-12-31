@@ -304,7 +304,8 @@ final class KatataxeisScrivania {
    *
    * @return array
    *   'anno' (l'anno più recente con schede, o NULL) e 'graduatorie': per
-   *   formulario titolo, inviate, testo_inviate e da_verificare.
+   *   ogni formulario installato, anche senza schede, titolo, inviate,
+   *   verificate e da_verificare.
    */
   public function conteggi(): array {
     $formulari = array_keys(katataxeis_formulari_installati());
@@ -318,11 +319,23 @@ final class KatataxeisScrivania {
     $base->condition('w.webform_id', $formulari, 'IN');
     $base->condition('w.in_draft', 0);
 
+    // Tutte le graduatorie installate, anche senza schede: chi controlla
+    // vede a colpo d'occhio dove non è arrivato niente.
+    $graduatorie = [];
+    foreach ($formulari as $webform_id) {
+      $graduatorie[$webform_id] = [
+        'titolo' => KATATAXEIS_ORDINI[$webform_id]['graduatoria'] ?? $webform_id,
+        'inviate' => 0,
+        'verificate' => 0,
+        'da_verificare' => 0,
+      ];
+    }
+
     $anno = clone $base;
     $anno->addExpression('MAX(a.value)', 'anno');
     $anno = $anno->execute()->fetchField();
     if (!$anno) {
-      return ['anno' => NULL, 'graduatorie' => []];
+      return ['anno' => NULL, 'graduatorie' => $graduatorie];
     }
 
     $base->condition('a.value', $anno);
@@ -331,19 +344,15 @@ final class KatataxeisScrivania {
     $base->addExpression("SUM(CASE WHEN v.value = 'Verificata' THEN 0 ELSE 1 END)", 'da_verificare');
     $base->groupBy('w.webform_id');
 
-    $graduatorie = [];
     foreach ($base->execute() as $riga) {
-      $graduatorie[$riga->webform_id] = [
-        'titolo' => KATATAXEIS_ORDINI[$riga->webform_id]['graduatoria'] ?? $riga->webform_id,
-        'inviate' => (int) $riga->inviate,
-        'testo_inviate' => $this->traduzione->formatPlural((int) $riga->inviate, '1 scheda', '@count schede'),
-        'da_verificare' => (int) $riga->da_verificare,
-      ];
+      $inviate = (int) $riga->inviate;
+      $da_verificare = (int) $riga->da_verificare;
+      $graduatorie[$riga->webform_id]['inviate'] = $inviate;
+      $graduatorie[$riga->webform_id]['da_verificare'] = $da_verificare;
+      $graduatorie[$riga->webform_id]['verificate'] = $inviate - $da_verificare;
     }
-    // Nell'ordine dei formulari, non in quello del database.
-    $ordinate = array_intersect_key(array_flip($formulari), $graduatorie);
 
-    return ['anno' => (string) $anno, 'graduatorie' => array_replace($ordinate, $graduatorie)];
+    return ['anno' => (string) $anno, 'graduatorie' => $graduatorie];
   }
 
 }

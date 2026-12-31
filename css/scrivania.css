@@ -68,6 +68,24 @@ a.katataxeis-compila__comando {
   color: var(--admin-color-text-soft, #455468);
 }
 
+/* Verificate su arrivate: in verde quando sono tutte verificate. */
+.katataxeis-elenco__rapporto {
+  color: var(--admin-color-text, #1a2433);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.katataxeis-elenco__rapporto--completa {
+  color: #1e6b3a;
+}
+
+.katataxeis-elenco__voce--vuota .katataxeis-elenco__titolo,
+.katataxeis-elenco__voce--vuota .katataxeis-elenco__conti {
+  color: #8a96a8;
+  font-weight: 400;
+}
+
 .katataxeis-etichetta {
   margin-inline-start: 0.375rem;
   padding: 0.125rem 0.5rem;
