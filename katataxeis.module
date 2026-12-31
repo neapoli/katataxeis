@@ -547,6 +547,8 @@ function katataxeis_grapheion_riquadri() {
     'katataxeis_graduatorie' => [
       'sezione' => 'gestione',
       'peso' => 30,
+      // Largo, sotto «Controllo firme»: elenca tutte le graduatorie.
+      'larghezza' => 'ampia',
       'configurazione' => ['label' => 'Graduatorie interne'],
     ],
   ];
