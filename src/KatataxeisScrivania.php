@@ -6,6 +6,7 @@ namespace Drupal\katataxeis;
 
 use Drupal\Component\Datetime\TimeInterface;
 use Drupal\Core\Database\Connection;
+use Drupal\Core\Datetime\DateFormatterInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Session\AccountInterface;
 use Drupal\Core\StringTranslation\TranslationInterface;
@@ -61,6 +62,7 @@ final class KatataxeisScrivania {
     private readonly Connection $database,
     private readonly TimeInterface $time,
     private readonly TranslationInterface $traduzione,
+    private readonly DateFormatterInterface $formattatore,
   ) {}
 
   /**
@@ -121,6 +123,10 @@ final class KatataxeisScrivania {
       'anno' => (string) $scheda->getElementData('anno_scolastico'),
       'formulario' => KATATAXEIS_ORDINI[$webform_id]['graduatoria'] ?? $scheda->getWebform()->label(),
       'url' => NULL,
+      'punteggi' => $this->punteggi($scheda),
+      // La data dell'ultima modifica: per una scheda verificata, quella della
+      // verifica del dirigente.
+      'data' => $this->formattatore->format($scheda->getChangedTime(), 'custom', 'd/m/Y'),
     ];
 
     if ($scheda->getElementData('verifica_graduatoria_ds') !== 'Verificata') {
@@ -168,6 +174,54 @@ final class KatataxeisScrivania {
     }
 
     return $this->posizioni[$uid] = $risultato;
+  }
+
+  /**
+   * I punteggi parziali e il totale della scheda, calcolati dal formulario.
+   *
+   * Si leggono i valori salvati, gli stessi che la pagina della graduatoria
+   * mostra e ordina: getElementData() ricalcolerebbe i campi calcolati.
+   *
+   * @return array<string, array{titolo: string, valore: string}>
+   *   Per voce titolo e valore, il totale per ultimo; vuoto se il formulario
+   *   non ha salvato i punteggi.
+   */
+  private function punteggi(WebformSubmissionInterface $scheda): array {
+    $voci = [
+      'totale_anzianita_servizio' => 'Anzianità di servizio',
+      'totale_esigenze_famiglia' => 'Esigenze di famiglia',
+      'totale_titoli_generali' => 'Titoli',
+    ];
+    $salvati = $this->database->select('webform_submission_data', 'd')
+      ->fields('d', ['name', 'value'])
+      ->condition('d.sid', (int) $scheda->id())
+      ->condition('d.name', array_merge(array_keys($voci), ['totale_punteggio', 'totale_punteggio_graduatoria']), 'IN')
+      ->execute()
+      ->fetchAllKeyed();
+
+    $punteggi = [];
+    foreach ($voci as $elemento => $titolo) {
+      $valore = $salvati[$elemento] ?? NULL;
+      if (is_numeric($valore)) {
+        $punteggi[$elemento] = ['titolo' => $titolo, 'valore' => $this->numero((float) $valore)];
+      }
+    }
+    // Il totale con cui la pagina ordina la graduatoria.
+    $totale = $salvati['totale_punteggio'] ?? NULL;
+    if (!is_numeric($totale)) {
+      $totale = $salvati['totale_punteggio_graduatoria'] ?? NULL;
+    }
+    if ($punteggi !== [] && is_numeric($totale)) {
+      $punteggi['totale'] = ['titolo' => 'Totale', 'valore' => $this->numero((float) $totale)];
+    }
+    return $punteggi;
+  }
+
+  /**
+   * Un punteggio all'italiana, senza decimali inutili.
+   */
+  private function numero(float $valore): string {
+    return rtrim(rtrim(number_format($valore, 2, ',', '.'), '0'), ',');
   }
 
   /**

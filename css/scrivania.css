@@ -9,12 +9,14 @@
 
 .katataxeis-posizione {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
-  gap: 0.5rem;
+  gap: 0.25rem 0.625rem;
+  margin: 0;
 }
 
 .katataxeis-posizione__numero {
-  font-size: 2.75rem;
+  font-size: 3.25rem;
   font-weight: 700;
   line-height: 1;
   color: var(--admin-color-primary, #0550e6);
@@ -99,4 +101,55 @@ a.katataxeis-compila__comando {
 
 .katataxeis-riquadro__tutte {
   margin-top: 0.5rem;
+}
+
+/* La mia graduatoria, come nella bozza: barra della posizione, punteggi in
+   colonna con il totale sotto una riga, data della verifica in verde. */
+.katataxeis-barra {
+  height: 0.625rem;
+  margin: 0.75rem 0 1rem;
+  border-radius: 999px;
+  background: #e6ebf1;
+  overflow: hidden;
+}
+
+.katataxeis-barra__riempimento {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--admin-color-primary, #0550e6);
+}
+
+.katataxeis-punteggi {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.5rem 0;
+  margin: 0 0 0.875rem;
+}
+
+.katataxeis-punteggi__voce {
+  margin: 0;
+  color: var(--admin-color-text-soft, #455468);
+}
+
+.katataxeis-punteggi__valore {
+  margin: 0;
+  padding-inline-start: 1rem;
+  font-weight: 600;
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
+.katataxeis-punteggi__voce--totale,
+.katataxeis-punteggi__valore--totale {
+  padding-block-start: 0.5rem;
+  border-block-start: 1px solid #e6ebf1;
+  color: var(--admin-color-text, #1a2433);
+  font-weight: 700;
+}
+
+.katataxeis-confermata {
+  margin: 0 0 0.75rem;
+  color: #1e6b3a;
+  font-size: 0.875rem;
+  font-weight: 600;
 }

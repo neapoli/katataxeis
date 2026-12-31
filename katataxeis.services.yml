@@ -1,4 +1,4 @@
 services:
   katataxeis.scrivania:
     class: Drupal\katataxeis\KatataxeisScrivania
-    arguments: ['@entity_type.manager', '@database', '@datetime.time', '@string_translation']
+    arguments: ['@entity_type.manager', '@database', '@datetime.time', '@string_translation', '@date.formatter']

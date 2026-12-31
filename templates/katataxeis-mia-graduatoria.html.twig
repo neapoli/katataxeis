@@ -5,7 +5,8 @@
  *
  * Variabili:
  * - posizione: NULL, oppure stato (posizione, verifica, esclusa, assente),
- *   anno, formulario, url e, con stato posizione, posizione, totale e
+ *   anno, formulario, url, punteggi (titolo e valore, il totale per ultimo),
+ *   data (dell'ultima modifica) e, con stato posizione, posizione, totale e
  *   graduatoria.
  * - da_compilare: le schede che si possono compilare adesso, con titolo,
  *   anno e url.
@@ -17,9 +18,12 @@
     {% if posizione.stato == 'posizione' %}
       <p class="katataxeis-posizione">
         <span class="katataxeis-posizione__numero">{{ posizione.posizione }}°</span>
-        <span class="katataxeis-posizione__totale">{{ 'su @totale'|t({'@totale': posizione.totale}) }}</span>
+        <span class="katataxeis-posizione__totale">{{ 'su @totale · @graduatoria'|t({'@totale': posizione.totale, '@graduatoria': posizione.graduatoria}) }}</span>
       </p>
-      <p class="katataxeis-riquadro__dettaglio">{{ posizione.graduatoria }}<br>{{ 'Graduatoria @anno'|t({'@anno': posizione.anno}) }}</p>
+      {% set percentuale = posizione.totale > 0 ? ((posizione.totale - posizione.posizione + 1) / posizione.totale * 100)|round : 0 %}
+      <div class="katataxeis-barra" role="img" aria-label="{{ '@posizione° posto su @totale'|t({'@posizione': posizione.posizione, '@totale': posizione.totale}) }}">
+        <div class="katataxeis-barra__riempimento" style="width: {{ percentuale }}%"></div>
+      </div>
     {% elseif posizione.stato == 'verifica' %}
       <p class="katataxeis-riquadro__stato">{{ 'Scheda in attesa di verifica'|t }}</p>
       <p class="katataxeis-riquadro__dettaglio">{{ 'La posizione comparirà quando il dirigente avrà verificato la scheda @formulario @anno.'|t({'@formulario': posizione.formulario, '@anno': posizione.anno}) }}</p>
@@ -29,6 +33,21 @@
     {% else %}
       <p class="katataxeis-riquadro__stato">{{ 'Scheda verificata'|t }}</p>
       <p class="katataxeis-riquadro__dettaglio">{{ 'La scheda @formulario @anno non compare in alcuna graduatoria: conviene chiedere in segreteria.'|t({'@formulario': posizione.formulario, '@anno': posizione.anno}) }}</p>
+    {% endif %}
+
+    {% if posizione.punteggi %}
+      <dl class="katataxeis-punteggi">
+        {% for chiave, voce in posizione.punteggi %}
+          <dt class="katataxeis-punteggi__voce{{ chiave == 'totale' ? ' katataxeis-punteggi__voce--totale' }}">{{ voce.titolo|t }}</dt>
+          <dd class="katataxeis-punteggi__valore{{ chiave == 'totale' ? ' katataxeis-punteggi__valore--totale' }}">{{ voce.valore }}</dd>
+        {% endfor %}
+      </dl>
+    {% endif %}
+
+    {% if posizione.stato == 'posizione' %}
+      <p class="katataxeis-confermata">{{ 'Scheda @anno verificata il @data'|t({'@anno': posizione.anno, '@data': posizione.data}) }}</p>
+    {% elseif posizione.stato == 'verifica' %}
+      <p class="katataxeis-riquadro__dettaglio">{{ 'Punteggi dichiarati, ultima modifica il @data.'|t({'@data': posizione.data}) }}</p>
     {% endif %}
   {% endif %}
 
