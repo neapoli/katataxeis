@@ -56,11 +56,8 @@ final class MiaGraduatoria extends BlockBase implements ContainerFactoryPluginIn
     $cache = ['max-age' => 0, 'contexts' => ['user']];
     $posizione = $this->scrivania->miaPosizione($this->utente);
     $da_compilare = $this->scrivania->daCompilare($this->utente);
-    // Il riquadro resta anche vuoto, ma solo per chi è personale di una
-    // graduatoria: a un amministratore o a un redattore non direbbe nulla.
-    if ($posizione === NULL && $da_compilare === [] && !$this->scrivania->personaleDiGraduatoria($this->utente)) {
-      return ['#cache' => $cache];
-    }
+    // Il riquadro resta sempre, anche vuoto: la Scrivania ha la stessa forma
+    // per tutti, e i riquadri non si spostano.
     $elenco = Url::fromUserInput('/admin/graduatorie-interne-elenco');
 
     return [
