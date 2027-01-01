@@ -633,3 +633,37 @@ function katataxeis_grapheion_sintesi(AccountInterface $account) {
 
   return $voci;
 }
+
+/**
+ * Implements hook_grapheion_azioni_alter().
+ *
+ * Sulla Scrivania le voci «Graduatoria …: compila» diventano una sola,
+ * «Compila la graduatoria», e solo quando c'è una scheda da compilare: fuori
+ * dal periodo, o per chi gestisce il sito, non compare.
+ */
+function katataxeis_grapheion_azioni_alter(array &$azioni, AccountInterface $account): void {
+  $formulari = katataxeis_formulari_installati();
+  $posto = NULL;
+  foreach ($azioni as $chiave => $azione) {
+    $url = $azione['url'];
+    if ($url->isRouted() && $url->getRouteName() === 'entity.webform.canonical' && isset($formulari[$url->getRouteParameters()['webform'] ?? ''])) {
+      $posto ??= $chiave;
+      unset($azioni[$chiave]);
+    }
+  }
+  if ($posto === NULL) {
+    return;
+  }
+
+  $da_compilare = \Drupal::service('katataxeis.scrivania')->daCompilare($account);
+  if ($da_compilare === []) {
+    return;
+  }
+  $prima = reset($da_compilare);
+  $azioni[$posto] = [
+    'titolo' => (string) t('Compila la graduatoria'),
+    'url' => $prima['url'],
+    'percorso' => $prima['url']->getInternalPath(),
+  ];
+  ksort($azioni);
+}
