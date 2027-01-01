@@ -568,7 +568,7 @@ function katataxeis_grapheion_sintesi(AccountInterface $account) {
   $posizione = $scrivania->miaPosizione($account);
   if ($da_compilare) {
     $voci['katataxeis_posizione'] = [
-      'titolo' => t('Graduatoria interna'),
+      'titolo' => t('Mia graduatoria'),
       'valore' => t('Da compilare'),
       'nota' => t('Scheda @titolo @anno', ['@titolo' => $da_compilare[0]['titolo'], '@anno' => $da_compilare[0]['anno']]),
       'attenzione' => TRUE,
@@ -578,17 +578,20 @@ function katataxeis_grapheion_sintesi(AccountInterface $account) {
   }
   elseif ($posizione && $posizione['stato'] === 'posizione') {
     $voci['katataxeis_posizione'] = [
-      'titolo' => t('Posto in graduatoria'),
+      'titolo' => t('Mia graduatoria'),
       'valore' => $posizione['posizione'] . '°',
       'suffisso' => t('su @totale', ['@totale' => $posizione['totale']]),
-      'nota' => $posizione['graduatoria'] . ' · ' . $posizione['anno'],
+      // Come nella bozza: i punti e la graduatoria.
+      'nota' => isset($posizione['punteggi']['totale'])
+        ? t('@punti punti · @graduatoria', ['@punti' => $posizione['punteggi']['totale']['valore'], '@graduatoria' => $posizione['graduatoria']])
+        : $posizione['graduatoria'] . ' · ' . $posizione['anno'],
       'url' => $posizione['url'],
       'peso' => 40,
     ];
   }
   elseif ($posizione && $posizione['stato'] === 'verifica') {
     $voci['katataxeis_posizione'] = [
-      'titolo' => t('Graduatoria interna'),
+      'titolo' => t('Mia graduatoria'),
       'valore' => t('In verifica'),
       'nota' => t('Scheda @formulario @anno', ['@formulario' => $posizione['formulario'], '@anno' => $posizione['anno']]),
       'peso' => 40,
@@ -596,7 +599,7 @@ function katataxeis_grapheion_sintesi(AccountInterface $account) {
   }
   elseif ($posizione && $posizione['stato'] === 'esclusa') {
     $voci['katataxeis_posizione'] = [
-      'titolo' => t('Graduatoria interna'),
+      'titolo' => t('Mia graduatoria'),
       'valore' => t('Esclusione'),
       'nota' => t('Scheda @formulario @anno', ['@formulario' => $posizione['formulario'], '@anno' => $posizione['anno']]),
       'url' => $posizione['url'],
@@ -607,7 +610,7 @@ function katataxeis_grapheion_sintesi(AccountInterface $account) {
     // Senza scheda (o con una che non compare in graduatoria) la voce resta,
     // con un trattino, per chi è personale di una graduatoria.
     $voci['katataxeis_posizione'] = [
-      'titolo' => t('Graduatoria interna'),
+      'titolo' => t('Mia graduatoria'),
       'valore' => '—',
       'nota' => $posizione ? t('Scheda @anno: chiedere in segreteria', ['@anno' => $posizione['anno']]) : t('nessuna scheda'),
       'spenta' => TRUE,
